@@ -1,7 +1,7 @@
 {
   "name": "n8n-nodes-german-b2b",
   "version": "1.0.4",
-  "description": "Official n8n community node for the German B2B Data & Compliance Suite (Handelsregister, KYB, Insolvenz, Impressum, ZUGFeRD, XRechnung, ZVG, Tenders, Leads)",
+  "description": "Official n8n community node for the German B2B Data & Compliance Suite (Handelsregister, KYB, Insolvenz, Impressum, ZUGFeRD, XRechnung, ZVG, Tenders, Leads) — No-Code Google Sheets Add-on available",
   "keywords": [
     "n8n-community-node-package",
     "germany",
@@ -14,7 +14,10 @@
     "xrechnung",
     "zvg",
     "tenders",
-    "b2b-leads"
+    "b2b-leads",
+    "google-sheets",
+    "google-sheets-addon",
+    "no-code"
   ],
   "license": "MIT",
   "homepage": "https://github.com/andregrunert-ctrl/n8n-nodes-german-b2b#readme",

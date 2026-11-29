@@ -24,6 +24,9 @@ Official **n8n Community Node** for the German & DACH B2B Data & Compliance Suit
 
 > 🚀 **Try it live without coding in the Apify Cloud:** Run all 6 German B2B Actors & 13 Public Tasks directly in your browser with $5/month free Starter credits at [**apify.com/AGrunert**](https://apify.com/agrunert).
 
+> 📊 **No-Code Alternative: Google Sheets Add-on (für Sales, HR & Makler):**  
+> Kein n8n-Server nötig — Firmen-Domains in Spalte A direkt in Google Sheets mit Geschäftsführer, E-Mail, Telefon & HRB-Nummer anreichern: [**Kostenlosen 10-Domains-Trial starten →**](https://grunertandre.gumroad.com/l/dach-b2b-sheets-trial) · [**Pro-Abo (29 €/Monat) →**](https://grunertandre.gumroad.com/l/dach-b2b-sheets-enricher)
+
 ---
 
 ## 🚀 Installation
