@@ -10,7 +10,7 @@ Official **n8n Community Node** for the German & DACH B2B Data & Compliance Suit
 3. 🏛️ **Handelsregister & Insolvency KYB** – Official German Commercial Register checks and federal insolvency court filings (insolvenzbekanntmachungen.de).
 4. 📋 **Public Tenders (Bund.de)** – Monitor German government procurement, tenders, and contracts.
 5. 🏠 **Real Estate Foreclosures (ZVG-Portal)** – Official judicial foreclosure auctions, appraisals, and property valuations.
-6. 🧾 **E-Invoice (ZUGFeRD & XRechnung)** – Generate, extract, and validate EU standard EN 16931 & Factur-X compliant e-invoices in PDF/A-3 and CII XML.
+6. 🧾 **E-Invoice (ZUGFeRD & XRechnung)** – Generate, extract, and validate EU standard EN 16931 & Factur-X compliant e-invoices in PDF/A-3 and CII XML. *(Need a turnkey Make/n8n/ERP setup with 0 € upfront deposit? [Reserve a January Done-For-You slot](https://e-rechnung-cloud.de/#integrations-packages).)*
 
 ---
 
