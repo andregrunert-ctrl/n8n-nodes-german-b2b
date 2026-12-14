@@ -67,6 +67,17 @@ All 6 Apify Cloud Actors are **live, KYC-verified, and immediately executable by
 | **Real Estate Foreclosures (ZVG)** | Search Foreclosures | [`AGrunert/german-real-estate-foreclosure-zvg-scraper`](https://apify.com/AGrunert/german-real-estate-foreclosure-zvg-scraper) |
 | **E-Invoice Suite** | Generate E-Invoice, Extract XML, Validate | [`AGrunert/german-e-invoice-zugferd-xrechnung-suite`](https://apify.com/AGrunert/german-e-invoice-zugferd-xrechnung-suite) |
 
+### 🎯 13 Ready-to-Run Public Store Tasks (Try in Browser Without Coding)
+
+| Actor | Public Store Demo Task |
+| :--- | :--- |
+| **B2B Leads** | [German Crafts, Solar & Construction Lead Finder](https://apify.com/agrunert/german-b2b-leads-directory-scraper/examples/german-crafts-trades-lead-finder) · [German B2B Domains Finder](https://apify.com/agrunert/german-b2b-leads-directory-scraper/examples/german-b2b-domains-for-impressum-enrichment) |
+| **Impressum (§ 5 DDG)** | [Impressum & CEO Extractor](https://apify.com/agrunert/german-impressum-b2b-lead-enricher/examples/german-b2b-impressum-contact-extractor) · [Impressum to Handelsregister & VAT](https://apify.com/agrunert/german-impressum-b2b-lead-enricher/examples/impressum-to-handelsregister-kyb-enricher) |
+| **KYB & Insolvency** | [Full KYB Audit](https://apify.com/agrunert/german-company-kyb-insolvency-scraper/examples/full-kyb-audit) · [Fast Insolvency Screener](https://apify.com/agrunert/german-company-kyb-insolvency-scraper/examples/fast-insolvency-screener) · [Bulk KYB Batch Check](https://apify.com/agrunert/german-company-kyb-insolvency-scraper/examples/bulk-kyb-batch-check) |
+| **Public Tenders** | [IT, Software & AI Tenders](https://apify.com/agrunert/german-public-tenders-vergabe-scraper/examples/german-it-software-public-tenders) · [Construction & Facility Tenders](https://apify.com/agrunert/german-public-tenders-vergabe-scraper/examples/german-construction-facility-tenders) |
+| **Foreclosures (ZVG)** | [German Foreclosures Sample Search](https://apify.com/agrunert/german-real-estate-foreclosure-zvg-scraper/examples/german-foreclosures-sample-search) · [High-Value Foreclosures (> 250k EUR)](https://apify.com/agrunert/german-real-estate-foreclosure-zvg-scraper/examples/high-value-commercial-residential-foreclosures) |
+| **E-Invoice (ZUGFeRD)** | [Generate ZUGFeRD / Factur-X Sample](https://apify.com/agrunert/german-e-invoice-zugferd-xrechnung-suite/examples/generate-german-e-invoice-sample) · [Validate & Extract E-Invoice](https://apify.com/agrunert/german-e-invoice-zugferd-xrechnung-suite/examples/validate-extract-e-invoice) |
+
 > 🤖 **Using AI Agents (Claude Desktop / Cursor / Windsurf)?** Install our official Python MCP server directly from PyPI: `pip install german-b2b-mcp` or `uvx german-b2b-mcp` ([`german-b2b-data-suite`](https://github.com/andregrunert-ctrl/german-b2b-data-suite)).
 
 ---
