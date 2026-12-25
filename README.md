@@ -46,13 +46,14 @@ npm install n8n-nodes-german-b2b
 
 ---
 
-## 🔑 Authentication & 13 Turnkey Public Tasks
+## 🔑 Authentication & Zero-Config Instant Trial
 
-All 6 Apify Cloud Actors are **live, KYC-verified, and immediately executable by external Apify accounts** (including Apify's free tier with **$5/month free Starter credits**):
+> 🎁 **Zero-Config Instant-Trial (no account, no token required!):** Select **Impressum & CEO Enricher (§ 5 DDG)** and click *Execute step* immediately — you get **3 free live checks/month per IP** with zero setup!
 
-1. Get your free personal token at [**Apify Console > Settings > Integrations**](https://console.apify.com/account/integrations).
-2. In n8n, create a new credential of type **German B2B Apify API** and paste your **Apify API Token** (`apify_api_...`).
-3. Browse & test all **6 Actors and 13 ready-to-run Public Tasks** at [**apify.com/agrunert**](https://apify.com/agrunert) (full task links in [`german-b2b-data-suite`](https://github.com/andregrunert-ctrl/german-b2b-data-suite#13-turnkey-public-tasks)).
+You have **two** options for production volume:
+
+1. **DACH B2B License Key (no Apify account needed — Impressum & optional KYB):** Get a [free 10-credit 0 € trial key](https://grunertandre.gumroad.com/l/dach-b2b-sheets-trial) or the [29 €/month Pro flatrate (2,000 credits)](https://grunertandre.gumroad.com/l/dach-b2b-sheets-enricher) and paste it into the **DACH B2B License Key** field.
+2. **Apify API Token (all 6 actors):** Get your free personal token at [**Apify Console > Settings > Integrations**](https://console.apify.com/account/integrations) (`$5/month` free credits) and paste it into **Apify API Token** (`apify_api_...`). Browse & test all **6 Actors and 13 ready-to-run Public Tasks** at [**apify.com/agrunert**](https://apify.com/agrunert).
 
 ---
 

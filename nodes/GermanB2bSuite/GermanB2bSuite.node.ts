@@ -24,7 +24,7 @@ export class GermanB2bSuite implements INodeType {
 		credentials: [
 			{
 				name: 'germanB2bApi',
-				required: true,
+				required: false,
 			},
 		],
 		properties: [
@@ -344,6 +344,19 @@ export class GermanB2bSuite implements INodeType {
 				},
 				default: 5,
 				description: 'Maximum parallel scraping workers',
+			},
+			{
+				displayName: 'Include KYB & Insolvency Check (6 Credits/Domain)',
+				name: 'includeKyb',
+				type: 'boolean',
+				displayOptions: {
+					show: {
+						resource: ['impressum'],
+						operation: ['enrichDomains'],
+					},
+				},
+				default: false,
+				description: 'When using a DACH B2B License Key (0 € Trial / 29 €/mo Pro), also verify Handelsregister & official insolvency status via our managed proxy',
 			},
 
 			// ==========================================
@@ -798,22 +811,124 @@ export class GermanB2bSuite implements INodeType {
 		const returnData: INodeExecutionData[] = [];
 		const credentials = await this.getCredentials('germanB2bApi').catch(() => undefined);
 
-		const apiToken = typeof credentials?.apiToken === 'string' ? credentials.apiToken.trim() : '';
-		if (!apiToken || apiToken === 'YOUR_APIFY_TOKEN') {
-			throw new NodeOperationError(
-				this.getNode(),
-				'Missing APIFY_TOKEN in "German B2B Apify API" credentials. Get your free Apify API token ($5/month free credits) at https://console.apify.com/account/integrations — and test all 6 live actors & 13 working Public Tasks at https://apify.com/agrunert',
-				{
-					description:
-						'Create a free Apify account at https://console.apify.com/account/integrations, copy your personal API token (apify_api_...), and add it to the German B2B Apify API credential. Ready-to-run Public Tasks: https://apify.com/agrunert',
-				},
-			);
-		}
+		const PROXY_ENRICH_URL = 'https://dach-b2b-enricher-proxy.andregrunert.workers.dev/api/v1/enrich';
+		const TRIAL_URL = 'https://grunertandre.gumroad.com/l/dach-b2b-sheets-trial';
+		const PRO_URL = 'https://grunertandre.gumroad.com/l/dach-b2b-sheets-enricher';
+		const DEMO_LICENSE_KEY = 'demo_instant';
+
+		const rawApiToken =
+			typeof credentials?.apiToken === 'string' && credentials.apiToken.trim()
+				? credentials.apiToken.trim()
+				: String(process.env.APIFY_TOKEN || '').trim();
+		const apiToken = rawApiToken && rawApiToken !== 'YOUR_APIFY_TOKEN' ? rawApiToken : '';
+
+		const dachLicenseKey =
+			typeof credentials?.dachLicenseKey === 'string' && credentials.dachLicenseKey.trim()
+				? credentials.dachLicenseKey.trim()
+				: String(process.env.DACH_B2B_LICENSE_KEY || '').trim();
 
 		for (let i = 0; i < items.length; i++) {
 			try {
 				const resource = this.getNodeParameter('resource', i) as string;
 				const operation = this.getNodeParameter('operation', i) as string;
+
+				// Direct Edge-Proxy path for Impressum (supports DACH License Key + Zero-Config 3/mo Instant Trial!)
+				if (resource === 'impressum' && (dachLicenseKey || !apiToken)) {
+					const domainsStr = this.getNodeParameter('domains', i) as string;
+					const extractContactPage = this.getNodeParameter('extractContactPage', i, true) as boolean;
+					const includeKyb = this.getNodeParameter('includeKyb', i, false) as boolean;
+
+					const domainsList = domainsStr
+						.split(/[\n,]/)
+						.map((d) => d.trim().replace(/^https?:\/\//, '').replace(/\/.*$/, ''))
+						.filter(Boolean);
+
+					if (domainsList.length === 0) {
+						throw new NodeOperationError(
+							this.getNode(),
+							'Provide at least one valid domain to enrich.',
+							{ itemIndex: i },
+						);
+					}
+
+					const isDemo = !dachLicenseKey || dachLicenseKey.toLowerCase() === DEMO_LICENSE_KEY;
+					if (isDemo && includeKyb) {
+						throw new NodeOperationError(
+							this.getNode(),
+							`KYB & Insolvency Deep-Check (6 credits/domain) requires a DACH B2B License Key. Free 10-credit trial: ${TRIAL_URL} | Pro flatrate (29 €/mo): ${PRO_URL}`,
+							{ itemIndex: i },
+						);
+					}
+
+					const skippedInDemo = isDemo && domainsList.length > 1 ? domainsList.slice(1) : [];
+					const targetDomains = isDemo ? domainsList.slice(0, 1) : domainsList;
+					const chunkSize = isDemo ? 1 : includeKyb ? 5 : 25;
+					const effectiveKey = isDemo ? DEMO_LICENSE_KEY : dachLicenseKey;
+
+					for (let offset = 0; offset < targetDomains.length; offset += chunkSize) {
+						const chunk = targetDomains.slice(offset, offset + chunkSize);
+						let proxyResp: IDataObject;
+						try {
+							proxyResp = (await this.helpers.httpRequest({
+								method: 'POST',
+								url: PROXY_ENRICH_URL,
+								headers: {
+									'Content-Type': 'application/json',
+									'X-License-Key': effectiveKey,
+								},
+								body: {
+									domains: chunk,
+									extract_contact_page: extractContactPage,
+									include_kyb: includeKyb,
+									source: 'n8n_node',
+								},
+								json: true,
+								timeout: 65000,
+							})) as IDataObject;
+						} catch (proxyErr) {
+							const pMsg = (proxyErr as Error).message || String(proxyErr);
+							const isQuota = /\b429\b|TRIAL_EXHAUSTED|QUOTA_EXCEEDED/i.test(pMsg);
+							const isAuth = /\b(401|403)\b|INVALID|DEMO_KYB/i.test(pMsg);
+							const upgradeHint = isQuota
+								? `Free instant demo limit reached (3 checks/month) or quota exhausted. Get 10 free credits (0 € trial): ${TRIAL_URL} | Pro flatrate (29 €/mo, 2,000 credits): ${PRO_URL}`
+								: isAuth
+									? `DACH B2B License Key rejected or KYB locked. Free 10-credit trial: ${TRIAL_URL} | Pro flatrate (29 €/mo): ${PRO_URL}`
+									: pMsg;
+							throw new NodeOperationError(this.getNode(), upgradeHint, { itemIndex: i });
+						}
+
+						const resultsMap = (proxyResp.results || {}) as Record<string, IDataObject>;
+						for (const [dom, entry] of Object.entries(resultsMap)) {
+							const outObj: IDataObject = {
+								domain: dom,
+								...entry,
+								_mode: isDemo ? 'instant_demo' : 'dach_license_proxy',
+								_quota_remaining: proxyResp.quota_remaining,
+								_quota_limit: proxyResp.quota_limit,
+							};
+							if (isDemo) {
+								outObj._upgrade_trial_url = TRIAL_URL;
+								outObj._upgrade_pro_url = PRO_URL;
+								if (skippedInDemo.length > 0) {
+									outObj._demo_skipped_domains = skippedInDemo;
+								}
+							}
+							returnData.push({
+								json: outObj,
+								pairedItem: { item: i },
+							});
+						}
+					}
+					continue;
+				}
+
+				if (!apiToken) {
+					throw new NodeOperationError(
+						this.getNode(),
+						`Missing APIFY_TOKEN for resource "${resource}". Tip: "Impressum & CEO Enricher" works immediately with ZERO config (3 free checks/month)! For unlimited Impressum & KYB checks add a DACH B2B License Key (0 € trial: ${TRIAL_URL} | 29 €/mo Pro: ${PRO_URL}), or add a free personal Apify API token ($5/mo credits) at https://console.apify.com/account/integrations for all 6 actors.`,
+						{ itemIndex: i },
+					);
+				}
 
 				let actorSlug = '';
 				let payload: IDataObject = {};
